@@ -1,0 +1,1652 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DRUG TIMELINE BOARD</title>
+
+  <!-- Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --card:#121823;
+      --text:#e6edf3;
+      --muted:#9aa4b2;
+      --line:#223045;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      font-family:'Sarabun', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:5;
+      background:rgba(11,15,20,.92);
+      backdrop-filter: blur(8px);
+      border-bottom:1px solid var(--line);
+      padding:14px 16px;
+    }
+
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:16px;
+    }
+
+    h1{
+      margin:0;
+      font-size:18px;
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:14px;
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:0 0 6px;
+    }
+
+    input, button, select{
+      width:100%;
+      padding:10px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background:#0f1520;
+      color:var(--text);
+      font-family:'Sarabun', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator{
+      filter: invert(1);
+      opacity:.95;
+      cursor:pointer;
+    }
+
+    input[type="checkbox"]{
+      width:auto;
+      transform:translateY(2px);
+    }
+
+    button{
+      cursor:pointer;
+      font-weight:900;
+    }
+
+    .btns{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .btn{ background:#0f1520; }
+    .btn.primary{
+      background:linear-gradient(135deg, #22d3ee, #60a5fa);
+      color:#041018;
+      border:none;
+    }
+    .btn.danger{
+      background:#2a1620;
+      border:1px solid #4a2332;
+    }
+
+    .row{ display:grid; grid-template-columns:1.3fr 1fr 1fr auto; gap:10px; align-items:end; }
+    .row2{ display:grid; grid-template-columns:1.2fr 1fr 1fr 1fr auto; gap:10px; align-items:end; }
+    .rowSym{ display:grid; grid-template-columns:1.4fr 1fr auto; gap:10px; align-items:end; }
+    .rowTop{ display:grid; grid-template-columns:1fr 1.4fr 1fr 1fr; gap:10px; align-items:end; }
+
+    @media (max-width:980px){
+      header{ position:static; }
+      .row, .row2, .rowSym, .rowTop{ grid-template-columns:1fr 1fr; }
+      .span2{ grid-column:span 2; }
+    }
+
+    .muted{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.45;
+    }
+
+    .pill{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .split{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .list{
+      margin-top:12px;
+      display:grid;
+      gap:10px;
+    }
+
+    .drugCard{
+      background:#0f1520;
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+    }
+
+    .drugHead{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+      flex-wrap:wrap;
+    }
+
+    .drugName{
+      font-weight:950;
+      font-size:14px;
+    }
+
+    .durList{
+      margin-top:10px;
+      display:grid;
+      gap:8px;
+    }
+
+    .durItem{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      padding:10px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#0b1019;
+    }
+
+    .durMeta{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    #timelineBox{
+      border:1px solid var(--line);
+      border-radius:14px;
+      overflow:hidden;
+      background:#0b1019;
+    }
+
+    .tlHead{
+      padding:10px;
+      background:#0f1520;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .tlMetaTop, .tlMetaBottom{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      padding:10px 12px;
+      background:#0f1520;
+      border-bottom:1px solid var(--line);
+      color:var(--text);
+    }
+
+    .tlMetaBottom{
+      border-top:1px solid var(--line);
+      border-bottom:none;
+    }
+
+    .tlMetaBig{
+      font-weight:950;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+
+    .tlMetaSmall{
+      font-weight:800;
+      font-size:14px;
+      color:#cbd5e1;
+    }
+
+    #cvWrap{ padding:12px; }
+
+    canvas{
+      width:100%;
+      height:auto;
+      display:block;
+      border-radius:12px;
+      background:#ffffff;
+      border:1px solid var(--line);
+    }
+
+    @media print{
+      body{
+        background:#fff;
+        color:#000;
+        font-family:'Sarabun', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      }
+      header, .noPrint, .topStuff{ display:none !important; }
+      .wrap{ max-width:none; padding:0; }
+      .card{ border:none; background:#fff; padding:0; }
+      #timelineBox{ border:1px solid #ccc; }
+      canvas{ border:1px solid #ccc; background:#fff; }
+      .tlHead, .tlMetaTop, .tlMetaBottom{
+        background:#fff;
+        border-color:#ddd;
+        color:#000;
+      }
+      .pill{
+        border:1px solid #ddd;
+        color:#333;
+      }
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="wrap split">
+    <h1>Drug Timeline Board</h1>
+    <span class="pill">FINAL CLEAN VERSION • BY เภสัชคลินิก งานบริการเภสัชกรรมผู้ป่วยใน</span>
+  </div>
+</header>
+
+<div class="wrap grid">
+
+  <!-- INPUTS -->
+  <section class="card topStuff">
+    <div class="split">
+      <div>
+        <div style="font-weight:950;">กรุณากรอกข้อมูล</div>
+        <div class="muted">กรอกข้อมูลยา ช่วงเวลา และอาการ เพื่อสร้าง drug timeline</div>
+      </div>
+      <div class="btns noPrint">
+        <button class="btn danger" id="btnClear">Clear</button>
+      </div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="rowTop">
+      <div>
+        <label>HN</label>
+        <input id="hn" placeholder="เช่น HN123456" />
+      </div>
+      <div class="span2">
+        <label>ชื่อ-นามสกุล</label>
+        <input id="patientName" placeholder="ชื่อผู้ป่วย" />
+      </div>
+      <div>
+        <label>ผู้บันทึก (เภสัชกร)</label>
+        <input id="recorder" placeholder="ชื่อผู้บันทึก" />
+      </div>
+      <div>
+        <label>วันที่บันทึก</label>
+        <input id="recordDate" type="date" />
+      </div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="row">
+      <div class="span2">
+        <label>Drug name</label>
+        <input id="newDrugName" placeholder="เช่น Amoxicillin" />
+      </div>
+      <div class="noPrint">
+        <button class="btn primary" id="btnAddDrug">Add drug</button>
+      </div>
+      <div class="noPrint">
+        <button class="btn" id="btnRender">Render</button>
+      </div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="row2">
+      <div class="span2">
+        <label>เลือกยา (เพิ่ม duration ให้ยานี้)</label>
+        <select id="selDrug"></select>
+      </div>
+      <div>
+        <label>Start date</label>
+        <input id="startDate" type="date" />
+      </div>
+      <div>
+        <label>End date</label>
+        <input id="endDate" type="date" />
+      </div>
+      <div>
+        <label style="display:flex; gap:8px; align-items:center;">
+          <input id="ongoing" type="checkbox" />
+          <span style="color:#9aa4b2; font-size:12px;">Ongoing</span>
+        </label>
+      </div>
+      <div class="noPrint">
+        <button class="btn primary" id="btnAddDur">Add duration</button>
+      </div>
+    </div>
+
+    <div style="height:12px"></div>
+
+    <div class="rowSym">
+      <div class="span2">
+        <label>อาการ (symptom)</label>
+        <input id="symName" placeholder="เช่น ไข้ / ปวดท้อง / ผื่น" />
+      </div>
+      <div>
+        <label>เริ่มมีอาการ (date)</label>
+        <input id="symDate" type="date" />
+      </div>
+      <div class="noPrint">
+        <button class="btn primary" id="btnAddSym">Add symptom</button>
+      </div>
+    </div>
+
+    <div class="list" id="drugList"></div>
+    <div class="list" id="symList"></div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="card">
+    <div class="btns noPrint" style="margin-bottom:10px;">
+      <button class="btn" id="btnSaveProject">Save Project</button>
+      <button class="btn" id="btnLoadProject">Open Project</button>
+      <button class="btn" id="btnExportPNG">Export Timeline (PNG)</button>
+      <button class="btn" id="btnExportHTML">Export HTML Report</button>
+      <button class="btn" id="btnPrint">Print / Save PDF (Timeline only)</button>
+      <button class="btn" id="btnShare">Share link</button>
+    </div>
+
+    <input type="file" id="fileProject" accept=".json" style="display:none" />
+
+    <div id="timelineBox">
+      <div class="tlHead">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div style="font-weight:950;" id="titleOut">Timeline</div>
+        </div>
+        <div class="muted" id="hint">—</div>
+      </div>
+
+      <div class="tlMetaTop" style="align-items:flex-start;">
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <div class="tlMetaBig" id="metaPatientOut">—</div>
+          <div class="tlMetaSmall" id="metaHNOut">—</div>
+        </div>
+      </div>
+
+      <div class="tlMetaTop" style="gap:12px; align-items:end;">
+        <div style="min-width:260px;">
+          <div class="tlMetaSmall">ช่วงแสดงผลใน Timeline</div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+          <div style="min-width:170px;">
+            <label style="margin:0 0 6px;">From</label>
+            <input id="viewFrom" type="date" />
+          </div>
+          <div style="min-width:170px;">
+            <label style="margin:0 0 6px;">To</label>
+            <input id="viewTo" type="date" />
+          </div>
+        </div>
+      </div>
+
+      <div id="cvWrap">
+        <canvas id="cv"></canvas>
+      </div>
+
+      <div class="tlMetaBottom">
+        <div class="tlMetaSmall" id="metaRecorderOut">—</div>
+        <div class="tlMetaSmall" id="metaRecordDateOut">—</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  // ---------- helpers ----------
+  const pad = n => String(n).padStart(2,'0');
+
+  const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+
+  const parseDate = s => {
+    if(!s) return null;
+    const [y,m,dd] = s.split('-').map(Number);
+    const d = new Date(y, m-1, dd, 0,0,0,0);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+
+  const dl = (filename, blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  };
+
+  function uuid(){
+    return (crypto?.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2));
+  }
+
+  function esc(s=''){
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function cloneProjectPayload(){
+    return {
+      meta: {
+        hn: document.getElementById('hn').value.trim(),
+        patientName: document.getElementById('patientName').value.trim(),
+        recorder: document.getElementById('recorder').value.trim(),
+        recordDate: document.getElementById('recordDate').value || '',
+        viewFrom: document.getElementById('viewFrom').value || '',
+        viewTo: document.getElementById('viewTo').value || ''
+      },
+      drugs: drugs.map(d => ({
+        name: d.name,
+        durations: d.durations.map(du => ({
+          start: fmtDate(du.start),
+          end: du.ongoing ? null : fmtDate(du.end),
+          ongoing: !!du.ongoing
+        }))
+      })),
+      symptoms: symptoms.map(s => ({
+        name: s.name,
+        date: fmtDate(s.date)
+      }))
+    };
+  }
+
+  function applyProjectPayload(payload){
+    if(!payload || typeof payload !== 'object') throw new Error('Invalid payload');
+
+    const meta = payload.meta || {};
+    document.getElementById('hn').value = meta.hn || '';
+    document.getElementById('patientName').value = meta.patientName || '';
+    document.getElementById('recorder').value = meta.recorder || '';
+    document.getElementById('recordDate').value = meta.recordDate || document.getElementById('recordDate').value || '';
+    document.getElementById('viewFrom').value = meta.viewFrom || '';
+    document.getElementById('viewTo').value = meta.viewTo || '';
+
+    const pd = Array.isArray(payload.drugs) ? payload.drugs : [];
+    const ps = Array.isArray(payload.symptoms) ? payload.symptoms : [];
+
+    drugs = pd.map(d => ({
+      id: uuid(),
+      name: String(d.name || '').trim(),
+      durations: Array.isArray(d.durations)
+        ? d.durations.map(du => {
+            const s = parseDate(du.start);
+            const ongoing = !!du.ongoing || du.end == null;
+            const e = ongoing ? null : parseDate(du.end);
+            if(!s) return null;
+            if(!ongoing && (!e || e < s)) return null;
+            return { id: uuid(), start: s, end: e, ongoing };
+          }).filter(Boolean)
+        : []
+    })).filter(d => d.name);
+
+    symptoms = ps.map(s => {
+      const name = String(s.name || '').trim();
+      const d = parseDate(s.date);
+      if(!name || !d) return null;
+      return { id: uuid(), name, date: d };
+    }).filter(Boolean);
+
+    updateSelect();
+    renderDrugList();
+    renderSymList();
+
+    const r = overallRange();
+    if(r && (!document.getElementById('viewFrom').value || !document.getElementById('viewTo').value)){
+      document.getElementById('viewFrom').value = fmtDate(r.minS);
+      document.getElementById('viewTo').value = fmtDate(r.maxE);
+    }
+
+    updateMetaOutsideCanvas();
+    renderTimeline();
+  }
+
+  // --- base64 unicode safe (Thai-safe) ---
+  function b64EncodeUnicode(str){
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for(const b of bytes) bin += String.fromCharCode(b);
+    return btoa(bin);
+  }
+
+  function b64DecodeUnicode(b64){
+    const bin = atob(b64);
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  // ---------- style constants ----------
+  const BLUE = '#2563eb';
+  const BLACK = '#000000';
+  const RED = '#dc2626';
+
+  const LINE_W = 2.5;
+  const START_DOT_R = 3.5;
+  const END_BAR_H = 12;
+  const END_BAR_W = 2;
+  const ARROW_SIZE = 18;
+
+  const SYM_FONT  = '800 14px Sarabun, system-ui, -apple-system, Segoe UI, Roboto, Arial';
+  const AXIS_FONT = '800 11px Sarabun, system-ui, -apple-system, Segoe UI, Roboto, Arial';
+  const DRUG_FONT = '800 13px Sarabun, system-ui, -apple-system, Segoe UI, Roboto, Arial';
+
+  const SYM_DASH = [6, 6];
+  const SYM_LINE_W = 3;
+
+  const LEFT_MARGIN = 200;
+  const RIGHT_MARGIN = 26;
+
+  const MAX_TICKS = 12;
+  const TICK_STEP_PX = 110;
+  const PLOT_MIN_W = 520;
+
+  const ROW_H = 26;
+  const ROW_TOP_PAD = 8;
+
+  const SYM_LANE_GAP = 16;
+  const SYM_BASE_Y = 26;
+  const SYM_PAD_X = 10;
+
+  const FOOTER_H = 18;
+
+  // ---------- state ----------
+  let drugs = [];
+  let symptoms = [];
+
+  // init dates
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const plus7 = new Date(today.getTime() + 7*86400000);
+
+  document.getElementById('startDate').value = fmtDate(today);
+  document.getElementById('endDate').value = fmtDate(plus7);
+  document.getElementById('symDate').value = fmtDate(today);
+  document.getElementById('recordDate').value = fmtDate(today);
+
+  function totalDurations(){
+    return drugs.reduce((acc,d)=> acc + d.durations.length, 0);
+  }
+
+  function allDurations(){
+    const all = [];
+    for(const d of drugs){
+      for(const du of d.durations) all.push(du);
+    }
+    return all;
+  }
+
+  function overallRange(){
+    const durs = allDurations();
+    const dates = [];
+
+    for(const du of durs){
+      dates.push(du.start.getTime());
+      if(!du.ongoing && du.end) dates.push(du.end.getTime());
+    }
+
+    for(const s of symptoms) dates.push(s.date.getTime());
+    if(dates.length === 0) return null;
+
+    const minT = Math.min(...dates);
+    let maxT = Math.max(...dates);
+
+    if(durs.some(du => du.ongoing)) maxT = Math.max(maxT, maxT + 14*86400000);
+
+    return { minS: new Date(minT), maxE: new Date(maxT) };
+  }
+
+  function getViewRange(){
+    const auto = overallRange();
+    if(!auto) return null;
+
+    const vf = parseDate(document.getElementById('viewFrom').value);
+    const vt = parseDate(document.getElementById('viewTo').value);
+
+    let minS = vf || auto.minS;
+    let maxE = vt || auto.maxE;
+
+    if(maxE < minS){
+      const tmp = minS;
+      minS = maxE;
+      maxE = tmp;
+    }
+
+    return { minS, maxE, autoMinS:auto.minS, autoMaxE:auto.maxE };
+  }
+
+  function updateMetaOutsideCanvas(){
+    const hn = document.getElementById('hn').value.trim();
+    const patientName = document.getElementById('patientName').value.trim();
+    const recorder = document.getElementById('recorder').value.trim();
+    const recordDate = parseDate(document.getElementById('recordDate').value);
+
+    document.getElementById('metaPatientOut').textContent = patientName || '—';
+    document.getElementById('metaHNOut').textContent = hn ? `HN: ${hn}` : '—';
+    document.getElementById('metaRecorderOut').textContent = recorder ? `ผู้บันทึก (เภสัชกร): ${recorder}` : '—';
+    document.getElementById('metaRecordDateOut').textContent = recordDate ? `วันที่: ${fmtDate(recordDate)}` : '—';
+  }
+
+  function updateSelect(){
+    const sel = document.getElementById('selDrug');
+    sel.innerHTML = '';
+
+    if(drugs.length === 0){
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = '— ยังไม่มีรายการยา —';
+      sel.appendChild(opt);
+      sel.disabled = true;
+      return;
+    }
+
+    sel.disabled = false;
+
+    for(const d of drugs){
+      const opt = document.createElement('option');
+      opt.value = d.id;
+      opt.textContent = d.name;
+      sel.appendChild(opt);
+    }
+  }
+
+  function renderDrugList(){
+    const list = document.getElementById('drugList');
+    list.innerHTML = '';
+
+    if(drugs.length === 0){
+      list.innerHTML = `<div class="muted">ยังไม่มีรายการยา</div>`;
+      updateSelect();
+      return;
+    }
+
+    const sorted = [...drugs].sort((a,b)=>a.name.localeCompare(b.name));
+
+    for(const drug of sorted){
+      const card = document.createElement('div');
+      card.className = 'drugCard';
+
+      const durSorted = [...drug.durations].sort((a,b)=>a.start-b.start);
+      const durHtml = durSorted.length === 0
+        ? `<div class="muted">ยังไม่มี duration</div>`
+        : durSorted.map((du, idx) => {
+            const endLabel = du.ongoing ? 'ongoing →' : `end: ${fmtDate(du.end)}`;
+            return `
+              <div class="durItem">
+                <div class="durMeta">
+                  <span class="pill">#${idx+1}</span>
+                  <span class="pill">start: ${fmtDate(du.start)}</span>
+                  <span class="pill">${endLabel}</span>
+                </div>
+                <button class="btn danger" data-drug="${drug.id}" data-dur="${du.id}" style="width:auto;">Remove</button>
+              </div>
+            `;
+          }).join('');
+
+      card.innerHTML = `
+        <div class="drugHead">
+          <div><div class="drugName">${esc(drug.name)}</div></div>
+          <div class="btns noPrint">
+            <button class="btn danger" data-remove-drug="${drug.id}" style="width:auto;">Remove drug</button>
+          </div>
+        </div>
+        <div class="durList">${durHtml}</div>
+      `;
+
+      card.querySelectorAll('button[data-dur]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const drugId = e.currentTarget.getAttribute('data-drug');
+          const durId = e.currentTarget.getAttribute('data-dur');
+          const d = drugs.find(x => x.id === drugId);
+          if(!d) return;
+          d.durations = d.durations.filter(x => x.id !== durId);
+          renderDrugList();
+          renderSymList();
+          renderTimeline();
+          autoSave();
+        });
+      });
+
+      card.querySelector('button[data-remove-drug]').addEventListener('click', (e) => {
+        const id = e.currentTarget.getAttribute('data-remove-drug');
+        drugs = drugs.filter(x => x.id !== id);
+        updateSelect();
+        renderDrugList();
+        renderSymList();
+        renderTimeline();
+        autoSave();
+      });
+
+      list.appendChild(card);
+    }
+
+    updateSelect();
+  }
+
+  function renderSymList(){
+    const list = document.getElementById('symList');
+    list.innerHTML = '';
+
+    if(symptoms.length === 0){
+      list.innerHTML = `<div class="muted">ยังไม่มีอาการ</div>`;
+      return;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'drugCard';
+    const sorted = [...symptoms].sort((a,b)=>a.date-b.date);
+
+    card.innerHTML = `
+      <div class="drugHead"><div><div class="drugName">Symptoms</div></div></div>
+      <div class="durList">
+        ${sorted.map((s, i) => `
+          <div class="durItem">
+            <div class="durMeta">
+              <span class="pill">#${i+1}</span>
+              <span class="pill">${esc(s.name)}</span>
+              <span class="pill">date: ${fmtDate(s.date)}</span>
+            </div>
+            <button class="btn danger" data-sym="${s.id}" style="width:auto;">Remove</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+
+    card.querySelectorAll('button[data-sym]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = e.currentTarget.getAttribute('data-sym');
+        symptoms = symptoms.filter(x => x.id !== id);
+        renderDrugList();
+        renderSymList();
+        renderTimeline();
+        autoSave();
+      });
+    });
+
+    list.appendChild(card);
+  }
+
+  function addDrug(){
+    const name = document.getElementById('newDrugName').value.trim();
+    if(!name){ alert('กรุณาใส่ชื่อยา'); return; }
+    if(drugs.some(d => d.name.toLowerCase() === name.toLowerCase())){ alert('มีชื่อนี้อยู่แล้ว'); return; }
+
+    drugs.push({ id: uuid(), name, durations: [] });
+    document.getElementById('newDrugName').value = '';
+    renderDrugList();
+    renderSymList();
+    renderTimeline();
+    autoSave();
+  }
+
+  function addDuration(){
+    if(drugs.length === 0){ alert('กรุณาเพิ่มชื่อยาก่อน'); return; }
+
+    const drugId = document.getElementById('selDrug').value;
+    const s = parseDate(document.getElementById('startDate').value);
+    const e = parseDate(document.getElementById('endDate').value);
+    const ongoing = document.getElementById('ongoing').checked;
+
+    if(!drugId){ alert('กรุณาเลือกยา'); return; }
+    if(!s){ alert('กรุณาใส่ Start date'); return; }
+    if(!ongoing && !e){ alert('กรุณาใส่ End date หรือเลือก Ongoing'); return; }
+    if(!ongoing && e < s){ alert('End date ต้องไม่ก่อน Start date'); return; }
+
+    const drug = drugs.find(d => d.id === drugId);
+    if(!drug) return;
+
+    drug.durations.push({ id: uuid(), start:s, end: ongoing ? null : e, ongoing });
+    renderDrugList();
+    renderSymList();
+    renderTimeline();
+    autoSave();
+  }
+
+  function addSymptom(){
+    const name = document.getElementById('symName').value.trim();
+    const d = parseDate(document.getElementById('symDate').value);
+
+    if(!name){ alert('กรุณาใส่อาการ'); return; }
+    if(!d){ alert('กรุณาใส่วันเริ่มอาการ'); return; }
+
+    symptoms.push({ id: uuid(), name, date: d });
+    document.getElementById('symName').value = '';
+    renderDrugList();
+    renderSymList();
+    renderTimeline();
+    autoSave();
+  }
+
+  function importantTicks(minS, maxE){
+    const minT = minS.getTime();
+    const maxT = maxE.getTime();
+    const set = new Set();
+
+    set.add(fmtDate(minS));
+    set.add(fmtDate(maxE));
+
+    for(const s of symptoms){
+      const t = s.date.getTime();
+      if(t >= minT && t <= maxT) set.add(fmtDate(s.date));
+    }
+
+    for(const d of drugs){
+      for(const du of d.durations){
+        const startT = du.start.getTime();
+        const endT = du.ongoing ? Infinity : du.end.getTime();
+        if(endT < minT || startT > maxT) continue;
+
+        const visStart = new Date(Math.max(startT, minT));
+        visStart.setHours(0,0,0,0);
+        set.add(fmtDate(visStart));
+
+        const visEndT = Math.min(endT, maxT);
+        const visEnd = new Date(visEndT);
+        visEnd.setHours(0,0,0,0);
+        set.add(fmtDate(visEnd));
+      }
+    }
+
+    return Array.from(set)
+      .map(s => parseDate(s))
+      .filter(Boolean)
+      .sort((a,b)=>a-b);
+  }
+
+  function compactTicks(ticks, minS, maxE, maxTicks){
+    if(!Array.isArray(ticks) || ticks.length <= maxTicks) return ticks;
+
+    const minK = fmtDate(minS);
+    const maxK = fmtDate(maxE);
+
+    const priority = new Set([minK, maxK]);
+    const minT = minS.getTime();
+    const maxT = maxE.getTime();
+
+    for(const s of symptoms){
+      const t = s.date.getTime();
+      if(t >= minT && t <= maxT) priority.add(fmtDate(s.date));
+    }
+
+    const keep = [];
+    for(const d of ticks){
+      const k = fmtDate(d);
+      if(priority.has(k)) keep.push(d);
+    }
+
+    if(keep.length > maxTicks){
+      const out = [];
+      const step = (keep.length - 1) / (maxTicks - 1);
+      for(let i=0; i<maxTicks; i++){
+        out.push(keep[Math.round(i * step)]);
+      }
+      out[0] = parseDate(minK);
+      out[out.length - 1] = parseDate(maxK);
+      return out.filter(Boolean).sort((a,b)=>a-b);
+    }
+
+    const keptKeys = new Set(keep.map(d => fmtDate(d)));
+    const candidates = ticks.filter(d => !keptKeys.has(fmtDate(d)));
+
+    const slots = maxTicks - keep.length;
+    if(slots <= 0) return keep.sort((a,b)=>a-b);
+
+    const out = [...keep];
+    if(candidates.length > 0){
+      const step = (candidates.length - 1) / Math.max(1, slots - 1);
+      for(let i=0; i<slots; i++){
+        out.push(candidates[Math.round(i * step)]);
+      }
+    }
+
+    if(!out.some(d => fmtDate(d) === minK)) out.push(parseDate(minK));
+    if(!out.some(d => fmtDate(d) === maxK)) out.push(parseDate(maxK));
+
+    return out.filter(Boolean)
+      .map(d => { const x = new Date(d); x.setHours(0,0,0,0); return x; })
+      .sort((a,b)=>a-b)
+      .filter((d,i,arr)=> i===0 || fmtDate(d)!==fmtDate(arr[i-1]));
+  }
+
+  function computeSymLaneCount(ctx, symSorted, xFn, minT, maxT){
+    const lanes = [];
+    ctx.font = SYM_FONT;
+
+    for(const s of symSorted){
+      const t = s.date.getTime();
+      if(t < minT || t > maxT) continue;
+
+      const xx = xFn(t);
+      const w = Math.ceil(ctx.measureText(s.name).width);
+      const half = w/2 + SYM_PAD_X;
+      const box = { l: xx - half, r: xx + half };
+
+      let lane = 0;
+      while(true){
+        if(!lanes[lane]) lanes[lane] = [];
+        const collide = lanes[lane].some(b => !(box.r < b.l || box.l > b.r));
+        if(!collide){
+          lanes[lane].push(box);
+          break;
+        }
+        lane++;
+      }
+    }
+
+    return Math.max(0, lanes.length);
+  }
+
+  function drawSymptomLabels(ctx, symSorted, xFn, axisY, minT, maxT){
+    const lanes = [];
+    const yForLane = (laneIdx) => axisY - SYM_BASE_Y - laneIdx * SYM_LANE_GAP;
+
+    ctx.font = SYM_FONT;
+    ctx.fillStyle = RED;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for(const s of symSorted){
+      const t = s.date.getTime();
+      if(t < minT || t > maxT) continue;
+
+      const xx = xFn(t);
+      const w = Math.ceil(ctx.measureText(s.name).width);
+      const half = w/2 + SYM_PAD_X;
+      const box = { l: xx - half, r: xx + half };
+
+      let lane = 0;
+      while(true){
+        if(!lanes[lane]) lanes[lane] = [];
+        const collide = lanes[lane].some(b => !(box.r < b.l || box.l > b.r));
+        if(!collide){
+          lanes[lane].push(box);
+          ctx.fillText(s.name, xx, yForLane(lane));
+          break;
+        }
+        lane++;
+      }
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function resizeCanvas(baseW, logicalH){
+    const cv = document.getElementById('cv');
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+    cv.width = Math.round(baseW * dpr);
+    cv.height = Math.round(logicalH * dpr);
+    cv.style.height = `${logicalH}px`;
+    cv.style.width = '100%';
+
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { W: baseW, H: logicalH, ctx };
+  }
+
+  function drawDashedVLine(ctx, x, y1, y2){
+    ctx.save();
+    ctx.setLineDash(SYM_DASH);
+    ctx.lineWidth = SYM_LINE_W;
+    ctx.strokeStyle = RED;
+    ctx.beginPath();
+    ctx.moveTo(x, y1);
+    ctx.lineTo(x, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawArrowEnd(ctx, x, y){
+    ctx.save();
+    ctx.fillStyle = BLUE;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - ARROW_SIZE, y - ARROW_SIZE * 0.6);
+    ctx.lineTo(x - ARROW_SIZE, y + ARROW_SIZE * 0.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEndBar(ctx, x, y){
+    ctx.save();
+    ctx.strokeStyle = BLUE;
+    ctx.lineWidth = END_BAR_W;
+    ctx.beginPath();
+    ctx.moveTo(x, y - END_BAR_H/2);
+    ctx.lineTo(x, y + END_BAR_H/2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderTimeline(){
+    updateMetaOutsideCanvas();
+
+    const titleOut = document.getElementById('titleOut');
+    const hint = document.getElementById('hint');
+
+    const vr = getViewRange();
+    const durCount = totalDurations();
+
+    if(!vr || ((drugs.length === 0 || durCount === 0) && symptoms.length === 0)){
+      titleOut.textContent = 'Timeline';
+      hint.textContent = 'เพิ่มยา/duration หรืออาการเพื่อแสดง timeline';
+
+      const cv = document.getElementById('cv');
+      const ctx = cv.getContext('2d');
+      cv.width = 1200;
+      cv.height = 240;
+      ctx.clearRect(0,0,cv.width,cv.height);
+      return;
+    }
+
+    const minS = vr.minS;
+    const maxE = vr.maxE;
+
+    titleOut.textContent = 'Timeline';
+    hint.textContent = `drug ${drugs.length} • symptom ${symptoms.length}`;
+
+    const minT = minS.getTime();
+    const maxT = maxE.getTime();
+
+    let ticks = importantTicks(minS, maxE);
+    ticks = compactTicks(ticks, minS, maxE, MAX_TICKS);
+    if(ticks.length < 2) ticks = [new Date(minT), new Date(maxT)];
+
+    const plotW = Math.max(PLOT_MIN_W, (ticks.length - 1) * TICK_STEP_PX);
+    const baseW = LEFT_MARGIN + RIGHT_MARGIN + plotW;
+
+    const tmp = document.createElement('canvas').getContext('2d');
+    tmp.font = SYM_FONT;
+
+    const xByKey = new Map();
+    ticks.forEach((d, i) => {
+      const key = fmtDate(d);
+      const xx = LEFT_MARGIN + (i / (ticks.length - 1)) * plotW;
+      xByKey.set(key, xx);
+    });
+
+    const x = (t) => {
+      const d = new Date(t);
+      d.setHours(0,0,0,0);
+      const key = fmtDate(d);
+      const xx = xByKey.get(key);
+      if(xx != null) return xx;
+      if(t <= minT) return LEFT_MARGIN;
+      if(t >= maxT) return LEFT_MARGIN + plotW;
+      return LEFT_MARGIN;
+    };
+
+    const sortedDrugs = [...drugs].sort((a,b)=>a.name.localeCompare(b.name));
+    const rowCount = Math.max(1, sortedDrugs.length);
+    const plotH = ROW_TOP_PAD + rowCount * ROW_H;
+
+    const symSorted = [...symptoms].sort((a,b)=>a.date-b.date);
+    const laneCount = computeSymLaneCount(tmp, symSorted, x, minT, maxT);
+
+    const symTopSpace = laneCount > 0 ? (SYM_BASE_Y + (laneCount - 1) * SYM_LANE_GAP) : SYM_BASE_Y;
+    const headerH = Math.max(120, 22 + symTopSpace + 28);
+    const logicalH = Math.max(260, headerH + plotH + FOOTER_H);
+
+    const { W, H, ctx } = resizeCanvas(baseW, logicalH);
+    ctx.clearRect(0,0,W,H);
+
+    const m = { l: LEFT_MARGIN, r: RIGHT_MARGIN, t: headerH, b: FOOTER_H };
+
+    const axisY = m.t - 30;
+
+    ctx.strokeStyle = BLACK;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(m.l, axisY);
+    ctx.lineTo(m.l + plotW, axisY);
+    ctx.stroke();
+
+    ctx.fillStyle = BLACK;
+    ctx.font = AXIS_FONT;
+
+    for(const d of ticks){
+      const xx = x(d.getTime());
+
+      ctx.strokeStyle = BLACK;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(xx, axisY);
+      ctx.lineTo(xx, axisY + 10);
+      ctx.stroke();
+
+      const lab = `${pad(d.getDate())}/${pad(d.getMonth()+1)}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lab, xx, axisY - 12);
+    }
+
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+
+    const topY = axisY + 14;
+    const bottomY = m.t + plotH;
+
+    for(const s of symSorted){
+      const st = s.date.getTime();
+      if(st < minT || st > maxT) continue;
+      drawDashedVLine(ctx, x(st), topY, bottomY);
+    }
+
+    drawSymptomLabels(ctx, symSorted, x, axisY, minT, maxT);
+
+    const yCenter = (i) => m.t + ROW_TOP_PAD + ROW_H * i + ROW_H/2;
+
+    ctx.font = DRUG_FONT;
+
+    sortedDrugs.forEach((drug, idx) => {
+      const yc = yCenter(idx);
+
+      ctx.fillStyle = BLACK;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, yc - ROW_H/2, m.l - 8, ROW_H);
+      ctx.clip();
+      ctx.fillText(drug.name, 12, yc + 4);
+      ctx.restore();
+
+      const durSorted = [...drug.durations].sort((a,b)=>a.start-b.start);
+
+      for(const du of durSorted){
+        const startT = du.start.getTime();
+        const endT = du.ongoing ? Infinity : du.end.getTime();
+
+        if(endT < minT || startT > maxT) continue;
+
+        const visStartT = Math.max(startT, minT);
+        const visEndT = Math.min(endT, maxT);
+
+        const left = x(visStartT);
+        const right = x(visEndT);
+
+        ctx.strokeStyle = BLUE;
+        ctx.lineWidth = LINE_W;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(left, yc);
+        ctx.lineTo(right, yc);
+        ctx.stroke();
+
+        if(startT >= minT){
+          ctx.fillStyle = BLUE;
+          ctx.beginPath();
+          ctx.arc(left, yc, START_DOT_R, 0, Math.PI*2);
+          ctx.fill();
+        }
+
+        const continuesBeyondView = du.ongoing || (!du.ongoing && du.end.getTime() > maxT);
+        if(continuesBeyondView) drawArrowEnd(ctx, right, yc);
+        else drawEndBar(ctx, right, yc);
+      }
+    });
+  }
+
+  function exportTimelinePNG(){
+    if(totalDurations() === 0 && symptoms.length === 0){
+      alert('ยังไม่มีข้อมูลให้ export');
+      return;
+    }
+
+    renderTimeline();
+    const cv = document.getElementById('cv');
+    cv.toBlob((blob) => {
+      if(!blob){
+        alert('Export ไม่สำเร็จ');
+        return;
+      }
+      dl('drug_timeline.png', blob);
+    }, 'image/png');
+  }
+
+  function printTimelineOnly(){
+    if(totalDurations() === 0 && symptoms.length === 0){
+      alert('ยังไม่มีข้อมูลให้พิมพ์');
+      return;
+    }
+    renderTimeline();
+    window.print();
+  }
+
+  function exportHTMLReport(){
+    if(totalDurations() === 0 && symptoms.length === 0){
+      alert('ยังไม่มีข้อมูลให้ export');
+      return;
+    }
+
+    renderTimeline();
+
+    const hn = document.getElementById('hn').value.trim();
+    const patientName = document.getElementById('patientName').value.trim();
+    const recorder = document.getElementById('recorder').value.trim();
+    const recordDate = document.getElementById('recordDate').value || '';
+    const viewFrom = document.getElementById('viewFrom').value || '';
+    const viewTo = document.getElementById('viewTo').value || '';
+
+    const cv = document.getElementById('cv');
+    const timelineDataUrl = cv.toDataURL('image/png');
+
+    const sortedDrugs = [...drugs].sort((a,b)=>a.name.localeCompare(b.name));
+    const sortedSymptoms = [...symptoms].sort((a,b)=>a.date-b.date);
+
+    const drugRows = sortedDrugs.flatMap(drug => {
+      if(!drug.durations.length) return [[drug.name, '', '', '']];
+      return [...drug.durations]
+        .sort((a,b)=>a.start-b.start)
+        .map(du => [
+          drug.name,
+          fmtDate(du.start),
+          du.ongoing ? '' : fmtDate(du.end),
+          du.ongoing ? 'Yes' : 'No'
+        ]);
+    });
+
+    const html = `<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <title>Drug Timeline Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body{
+      margin:0;
+      padding:24px;
+      font-family:'Sarabun', Arial, sans-serif;
+      color:#111827;
+      background:#ffffff;
+    }
+    .wrap{ max-width:1100px; margin:0 auto; }
+    h1{ margin:0 0 8px; font-size:24px; }
+    .meta{
+      margin:0 0 20px;
+      display:grid;
+      grid-template-columns:repeat(2, minmax(240px, 1fr));
+      gap:8px 18px;
+    }
+    .meta div{
+      padding:8px 10px;
+      border:1px solid #d1d5db;
+      border-radius:8px;
+      background:#f9fafb;
+    }
+    h2{ margin:24px 0 10px; font-size:18px; }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-bottom:16px;
+      font-size:14px;
+    }
+    th, td{
+      border:1px solid #d1d5db;
+      padding:8px 10px;
+      text-align:left;
+      vertical-align:top;
+    }
+    th{
+      background:#f3f4f6;
+      font-weight:700;
+    }
+    .timelineBox{
+      margin-top:16px;
+      border:1px solid #d1d5db;
+      border-radius:12px;
+      overflow:hidden;
+      background:#fff;
+    }
+    .timelineHead{
+      padding:10px 12px;
+      border-bottom:1px solid #e5e7eb;
+      background:#f9fafb;
+      font-weight:700;
+    }
+    .timelineImg{
+      display:block;
+      width:100%;
+      height:auto;
+      background:#fff;
+    }
+    .muted{
+      color:#6b7280;
+      font-size:12px;
+    }
+    @media print{
+      body{ padding:0; }
+      .wrap{ max-width:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Drug Timeline Report</h1>
+
+    <div class="meta">
+      <div><strong>ชื่อ-นามสกุล:</strong> ${esc(patientName || '-')}</div>
+      <div><strong>HN:</strong> ${esc(hn || '-')}</div>
+      <div><strong>ผู้บันทึก (เภสัชกร):</strong> ${esc(recorder || '-')}</div>
+      <div><strong>วันที่บันทึก:</strong> ${esc(recordDate || '-')}</div>
+      <div><strong>View From:</strong> ${esc(viewFrom || '-')}</div>
+      <div><strong>View To:</strong> ${esc(viewTo || '-')}</div>
+    </div>
+
+    <h2>Drug Durations</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:34%;">Drug</th>
+          <th style="width:22%;">Start date</th>
+          <th style="width:22%;">End date</th>
+          <th style="width:22%;">Ongoing</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${
+          drugRows.length
+            ? drugRows.map(r => `
+              <tr>
+                <td>${esc(r[0])}</td>
+                <td>${esc(r[1] || '-')}</td>
+                <td>${esc(r[2] || '-')}</td>
+                <td>${esc(r[3] || '-')}</td>
+              </tr>
+            `).join('')
+            : `<tr><td colspan="4">ไม่มีข้อมูลยา</td></tr>`
+        }
+      </tbody>
+    </table>
+
+    <h2>Symptoms</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:70%;">Symptom</th>
+          <th style="width:30%;">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${
+          sortedSymptoms.length
+            ? sortedSymptoms.map(s => `
+              <tr>
+                <td>${esc(s.name)}</td>
+                <td>${esc(fmtDate(s.date))}</td>
+              </tr>
+            `).join('')
+            : `<tr><td colspan="2">ไม่มีข้อมูลอาการ</td></tr>`
+        }
+      </tbody>
+    </table>
+
+    <h2>Timeline</h2>
+    <div class="timelineBox">
+      <div class="timelineHead">Timeline image</div>
+      <img class="timelineImg" src="${timelineDataUrl}" alt="Drug timeline" />
+    </div>
+
+    <p class="muted" style="margin-top:12px;">
+      FINAL CLEAN VERSION • BY เภสัชคลินิก งานบริการเภสัชกรรมผู้ป่วยใน
+    </p>
+  </div>
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type:'text/html;charset=utf-8' });
+    dl('drug_timeline_report.html', blob);
+  }
+
+  function encodeShare(){
+    const payload = cloneProjectPayload();
+    const json = JSON.stringify(payload);
+    const b64 = b64EncodeUnicode(json);
+    location.hash = 'data=' + b64;
+    return location.href;
+  }
+
+  function decodeShare(){
+    const h = location.hash || '';
+    const m = h.match(/data=([^&]+)/);
+    if(!m) return false;
+
+    try{
+      const json = b64DecodeUnicode(m[1]);
+      const payload = JSON.parse(json);
+      applyProjectPayload(payload);
+      return true;
+    }catch(e){
+      console.warn(e);
+      return false;
+    }
+  }
+
+  async function shareLink(){
+    if(totalDurations() === 0 && symptoms.length === 0){
+      alert('ยังไม่มีข้อมูลให้แชร์');
+      return;
+    }
+
+    const url = encodeShare();
+    try{
+      await navigator.clipboard.writeText(url);
+      alert('คัดลอกลิงก์แล้ว');
+    }catch(e){
+      alert('สร้างลิงก์แล้ว แต่คัดลอกอัตโนมัติไม่ได้ — ก็อปจาก address bar ได้เลย');
+    }
+  }
+
+  function saveProject(){
+    const payload = cloneProjectPayload();
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
+    dl('drug_timeline_project.json', blob);
+  }
+
+  function loadProjectFile(file){
+    const reader = new FileReader();
+
+    reader.onload = e => {
+      try{
+        const data = JSON.parse(e.target.result);
+        applyProjectPayload(data);
+        autoSave();
+      }catch(err){
+        alert('ไฟล์ไม่ถูกต้อง');
+      }
+    };
+
+    reader.readAsText(file);
+  }
+
+  function autoSave(){
+    try{
+      const payload = cloneProjectPayload();
+      localStorage.setItem('drugTimelineProject', JSON.stringify(payload));
+    }catch(e){
+      console.warn('autosave failed', e);
+    }
+  }
+
+  function loadAutoSave(){
+    try{
+      const s = localStorage.getItem('drugTimelineProject');
+      if(!s) return false;
+      const data = JSON.parse(s);
+      applyProjectPayload(data);
+      return true;
+    }catch(e){
+      console.warn('load autosave failed', e);
+      return false;
+    }
+  }
+
+  function clearAll(){
+    drugs = [];
+    symptoms = [];
+    location.hash = '';
+
+    document.getElementById('hn').value = '';
+    document.getElementById('patientName').value = '';
+    document.getElementById('recorder').value = '';
+    document.getElementById('recordDate').value = fmtDate(today);
+    document.getElementById('viewFrom').value = '';
+    document.getElementById('viewTo').value = '';
+    document.getElementById('newDrugName').value = '';
+    document.getElementById('symName').value = '';
+    document.getElementById('startDate').value = fmtDate(today);
+    document.getElementById('endDate').value = fmtDate(plus7);
+    document.getElementById('symDate').value = fmtDate(today);
+    document.getElementById('ongoing').checked = false;
+    document.getElementById('endDate').disabled = false;
+
+    renderDrugList();
+    renderSymList();
+    updateMetaOutsideCanvas();
+    renderTimeline();
+    autoSave();
+  }
+
+  // wire
+  document.getElementById('btnAddDrug').addEventListener('click', addDrug);
+  document.getElementById('btnAddDur').addEventListener('click', addDuration);
+  document.getElementById('btnAddSym').addEventListener('click', addSymptom);
+
+  document.getElementById('btnSaveProject').addEventListener('click', saveProject);
+  document.getElementById('btnLoadProject').addEventListener('click', () => {
+    document.getElementById('fileProject').click();
+  });
+  document.getElementById('fileProject').addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    if(f) loadProjectFile(f);
+    e.target.value = '';
+  });
+
+  document.getElementById('btnExportPNG').addEventListener('click', exportTimelinePNG);
+  document.getElementById('btnExportHTML').addEventListener('click', exportHTMLReport);
+  document.getElementById('btnPrint').addEventListener('click', printTimelineOnly);
+  document.getElementById('btnShare').addEventListener('click', shareLink);
+  document.getElementById('btnClear').addEventListener('click', clearAll);
+  document.getElementById('btnRender').addEventListener('click', () => {
+    renderTimeline();
+    autoSave();
+  });
+
+  document.getElementById('ongoing').addEventListener('change', (e) => {
+    const on = e.currentTarget.checked;
+    document.getElementById('endDate').disabled = on;
+    if(on) document.getElementById('endDate').value = '';
+    autoSave();
+  });
+
+  ['hn','patientName','recorder','recordDate'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      updateMetaOutsideCanvas();
+      autoSave();
+    });
+    document.getElementById(id).addEventListener('change', () => {
+      updateMetaOutsideCanvas();
+      autoSave();
+    });
+  });
+
+ ['startDate','endDate','symDate','newDrugName','symName','selDrug'].forEach(id => {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('change', autoSave);
+  el.addEventListener('input', autoSave);
+});
+
+// view range ต้อง re-render ทันที
+  ['viewFrom','viewTo'].forEach(id => {
+  const el = document.getElementById(id);
+  if(!el) return;
+
+  el.addEventListener('change', () => {
+    renderTimeline();
+    autoSave();
+  });
+
+  el.addEventListener('input', () => {
+    renderTimeline();
+    autoSave();
+  });
+});
+
+  // boot
+  updateSelect();
+  renderDrugList();
+  renderSymList();
+
+  const loadedFromShare = decodeShare();
+  if(!loadedFromShare){
+    const loadedFromAuto = loadAutoSave();
+    if(!loadedFromAuto){
+      const r0 = overallRange();
+      if(r0 && (!document.getElementById('viewFrom').value || !document.getElementById('viewTo').value)){
+        document.getElementById('viewFrom').value = fmtDate(r0.minS);
+        document.getElementById('viewTo').value = fmtDate(r0.maxE);
+      }
+      updateMetaOutsideCanvas();
+      renderTimeline();
+    }
+  }
+
+  const r0 = overallRange();
+  if(r0 && (!document.getElementById('viewFrom').value || !document.getElementById('viewTo').value)){
+    document.getElementById('viewFrom').value = fmtDate(r0.minS);
+    document.getElementById('viewTo').value = fmtDate(r0.maxE);
+  }
+
+  updateMetaOutsideCanvas();
+  renderTimeline();
+  autoSave();
+</script>
+</body>
+</html>
